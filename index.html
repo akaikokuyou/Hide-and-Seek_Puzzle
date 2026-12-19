@@ -95,8 +95,8 @@
     border: 2px solid #ffd56b;
     border-bottom: 4px solid #e5b335;
     border-radius: 999px;
-    padding: 4px 11px;
-    font-size: clamp(0.74rem, 2.4vw, 0.84rem);
+    padding: 4px 10px;
+    font-size: clamp(0.72rem, 2.3vw, 0.82rem);
     font-weight: 900;
     color: #7c5200;
     display: inline-flex;
@@ -117,8 +117,8 @@
     border: 2px solid #e8d8ca;
     border-bottom: 4px solid #d5c1af;
     border-radius: 14px;
-    padding: 5px 9px;
-    font-size: clamp(0.74rem, 2.3vw, 0.82rem);
+    padding: 5px 8px;
+    font-size: clamp(0.72rem, 2.2vw, 0.82rem);
     font-weight: 800;
     color: var(--text-main);
     cursor: pointer;
@@ -139,6 +139,13 @@
   .icon-btn.off {
     opacity: 0.55;
     background: #f3efeb;
+  }
+
+  .icon-btn.glow-on {
+    background: #fff9db;
+    border-color: #ffd55c;
+    border-bottom-color: #dfb02c;
+    color: #7a5400;
   }
 
   /* ========== ホーム（えらぶ）画面 ========== */
@@ -445,28 +452,36 @@
     color: #7c5800;
   }
 
-  /* バナーエリア */
-  .message-banner {
+  /* バナー + 光るヒントON/OFFスイッチ行 */
+  .banner-row {
     width: 100%;
     max-width: 540px;
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    margin: 6px 0;
+    flex-shrink: 0;
+  }
+
+  .message-banner {
+    flex: 1;
+    min-width: 0;
     min-height: 44px;
     height: 44px;
-    margin: 6px 0;
     background: #ffffff;
     border: 2.5px solid #eadcd0;
     border-radius: 16px;
-    padding: 4px 12px;
+    padding: 4px 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    font-size: clamp(0.75rem, 2.5vw, 0.9rem);
+    font-size: clamp(0.72rem, 2.4vw, 0.88rem);
     font-weight: 800;
     color: var(--text-main);
     box-shadow: 0 3px 10px rgba(0,0,0,0.05);
-    flex-shrink: 0;
     transition: background-color 0.2s, border-color 0.2s;
-    line-height: 1.25;
+    line-height: 1.22;
   }
 
   .message-banner.hint-mode {
@@ -485,6 +500,40 @@
     background: #ecfcf3;
     border-color: #6ad79f;
     color: #1c6b45;
+  }
+
+  .assist-toggle-btn {
+    height: 44px;
+    border-radius: 15px;
+    padding: 0 9px;
+    font-family: inherit;
+    font-size: clamp(0.68rem, 2.1vw, 0.78rem);
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform 0.08s ease, background-color 0.15s ease;
+    background: #fff8d6;
+    border: 2.5px solid #ffca45;
+    border-bottom: 4px solid #dfa51d;
+    color: #704b00;
+  }
+
+  .assist-toggle-btn:active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+  }
+
+  .assist-toggle-btn.off {
+    background: #f2eee9;
+    border-color: #d6ccc2;
+    border-bottom-color: #b8aca0;
+    color: #857668;
   }
 
   /* 盤面コンテナ */
@@ -1164,7 +1213,8 @@
 <section id="homeScreen" class="screen">
   <div class="top-bar">
     <button class="pill-btn" id="btnOpenRecords">⭐ きろく・バッジ (<span id="homeStageTotal">0</span>)</button>
-    <div style="display:flex; gap:5px;">
+    <div style="display:flex; gap:4px;">
+      <button class="icon-btn glow-on" id="btnAssistHome" title="残り1つのマスがうっすら光るヒントのON/OFF">✨ 光:ON</button>
       <button class="icon-btn" id="btnHelpHome" aria-label="あそびかた">❓</button>
       <button class="icon-btn" id="btnBgmHome" aria-label="BGM">🎵</button>
       <button class="icon-btn" id="btnSeHome" aria-label="おと">🔊</button>
@@ -1236,8 +1286,14 @@
     </div>
   </div>
 
-  <div class="message-banner" id="messageBanner">
-    タップで「×」、ダブルタップで「みつける」よ！
+  <div class="banner-row">
+    <div class="message-banner" id="messageBanner">
+      タップで「×」、ダブルタップで「みつける」よ！
+    </div>
+    <button class="assist-toggle-btn" id="btnAssistToggle" title="残り1つのマスがうっすら光るヒントのON/OFF">
+      <span>✨ 光る</span>
+      <span id="assistLabel">ON</span>
+    </button>
   </div>
 
   <div class="board-wrap">
@@ -1289,7 +1345,7 @@
   <div class="modal-card" style="border-color:#9fd0fc; max-width:410px;">
     <h2 class="modal-title" style="color:#216eb3; font-size:1.25rem;">ステージを えらぶ</h2>
     <p style="margin:0 0 6px; font-size:0.74rem; font-weight:800; color:var(--text-sub);">
-      クリアずみの ステージも なんどでも あそべるよ！<br>（※クリアずみの さいプレイは ステージ数は ふえないよ）
+      クリアずみの ステージも なんどでも あそべるよ！<br>（※クリアずみの さいプレイは ステージ数に ふえまないよ）
     </p>
     <div class="stage-tabs" id="stageTabs"></div>
     <div class="stage-list-grid" id="stageListGrid"></div>
@@ -1315,8 +1371,8 @@
         <span>マスを <strong>1かいタップで「×」</strong>、<strong>ダブルタップ</strong> か 下のボタンで <strong>「みつける！」</strong>！</span>
       </div>
       <div class="help-item">
-        <span class="help-badge">⭐</span>
-        <span>あたらしい ステージを 1つ クリアすると <strong>小さなほし</strong>が 1こ、<strong>10こで 大きなほし</strong>に なるよ！</span>
+        <span class="help-badge">✨</span>
+        <span>のこり1つの マスが うっすら光る機能は <strong>「✨ 光る」</strong> ボタンで いつでも ON/OFF できるよ！</span>
       </div>
     </div>
     <button class="big-btn green" id="btnCloseHelp">わかった！</button>
@@ -1386,10 +1442,11 @@
   let saveData = {
     totalClearedStages: 0,
     unlockedThemes: ['neko', 'gem'],
-    records: {}, // { "4": { stage: 1, clearedCount: 0, bestTime: null }, ... }
+    records: {},
     selectedTheme: 'neko',
     bgmEnabled: true,
     seEnabled: true,
+    assistGlowEnabled: true,
   };
 
   function loadSave() {
@@ -1399,7 +1456,6 @@
         const parsed = JSON.parse(raw);
         saveData = { ...saveData, ...parsed };
       } else {
-        // 旧バージョンからの移行
         const oldRaw = localStorage.getItem('kakurenbo_puzzle_save_v2') || localStorage.getItem('kakurenbo_puzzle_save_v1');
         if (oldRaw) {
           const old = JSON.parse(oldRaw);
@@ -1422,6 +1478,10 @@
         }
       }
     } catch (e) {}
+
+    if (typeof saveData.assistGlowEnabled !== 'boolean') {
+      saveData.assistGlowEnabled = true;
+    }
 
     let recomputedTotal = 0;
     SIZES.forEach(s => {
@@ -1472,7 +1532,6 @@
       </g>
     `;
 
-    // 1. 段ボールねこ
     if (themeId === 'neko') {
       if (state === 'closed') {
         return `<svg viewBox="0 0 100 100">
@@ -1512,7 +1571,6 @@
       </svg>`;
     }
 
-    // 2. たから宝石
     if (themeId === 'gem') {
       if (state === 'closed') {
         return `<svg viewBox="0 0 100 100">
@@ -1543,7 +1601,6 @@
       </svg>`;
     }
 
-    // 3. お布団ひよこ
     if (themeId === 'hiyoko') {
       if (state === 'closed') {
         return `<svg viewBox="0 0 100 100">
@@ -1572,7 +1629,6 @@
       </svg>`;
     }
 
-    // 4. いちごケーキ
     if (themeId === 'cake') {
       if (state === 'closed') {
         return `<svg viewBox="0 0 100 100">
@@ -1600,7 +1656,6 @@
       </svg>`;
     }
 
-    // 5. かくれんぼさかな
     if (themeId === 'sakana') {
       if (state === 'closed') {
         return `<svg viewBox="0 0 100 100">
@@ -1630,7 +1685,6 @@
       </svg>`;
     }
 
-    // 6. おうかんスター
     if (themeId === 'star') {
       if (state === 'closed') {
         return `<svg viewBox="0 0 100 100">
@@ -1656,14 +1710,11 @@
       </svg>`;
     }
 
-    // 7. もりのかくれんぼうさぎ（草むら・白うさぎ・にんじん×）
     if (themeId === 'usagi') {
       if (state === 'closed') {
         return `<svg viewBox="0 0 100 100">
-          <!-- まるい草むら -->
           <path d="M14 74 Q12 46 32 42 Q40 24 58 32 Q76 28 80 48 Q90 54 84 74 Q50 82 14 74 Z" fill="#68d17e" stroke="#266e38" stroke-width="4" stroke-linejoin="round"/>
           <path d="M22 70 Q28 54 44 58 Q54 46 66 58 Q78 54 78 70 Z" fill="#89e69b"/>
-          <!-- クローバー -->
           <g transform="translate(49, 60)" stroke="#1e5c2c" stroke-width="2">
             <circle cx="-6" cy="-4" r="5.5" fill="#46b860"/>
             <circle cx="6" cy="-4" r="5.5" fill="#46b860"/>
@@ -1674,26 +1725,20 @@
       }
       if (state === 'open') {
         return `<svg viewBox="0 0 100 100">
-          <!-- 長い耳 -->
           <ellipse cx="38" cy="28" rx="8" ry="20" transform="rotate(-10 38 28)" fill="#ffffff" stroke="#5a4a42" stroke-width="3.8"/>
           <ellipse cx="38" cy="28" rx="4" ry="13" transform="rotate(-10 38 28)" fill="#ffb3c6"/>
           <ellipse cx="62" cy="28" rx="8" ry="20" transform="rotate(10 62 28)" fill="#ffffff" stroke="#5a4a42" stroke-width="3.8"/>
           <ellipse cx="62" cy="28" rx="4" ry="13" transform="rotate(10 62 28)" fill="#ffb3c6"/>
-          <!-- 顔 -->
           <ellipse cx="50" cy="52" rx="22" ry="18" fill="#ffffff" stroke="#5a4a42" stroke-width="3.8"/>
           <circle cx="41" cy="49" r="3" fill="#4a3525"/><circle cx="59" cy="49" r="3" fill="#4a3525"/>
           <circle cx="40" cy="47.8" r="1" fill="#fff"/><circle cx="58" cy="47.8" r="1" fill="#fff"/>
-          <ellipse cx="35" cy="54" rx="3.8" ry="2.2" fill="#ffb3c6"/>
-          <ellipse cx="65" cy="54" rx="3.8" ry="2.2" fill="#ffb3c6"/>
+          <ellipse cx="35" cy="54" rx="3.8" ry="2.2" fill="#ffb3c6"/><ellipse cx="65" cy="54" rx="3.8" ry="2.2" fill="#ffb3c6"/>
           <polygon points="48,53 52,53 50,56" fill="#ff7b9c"/>
-          <!-- 手前の草むら -->
           <path d="M14 78 Q14 58 34 62 Q50 52 66 62 Q86 58 86 78 Q50 86 14 78 Z" fill="#68d17e" stroke="#266e38" stroke-width="4" stroke-linejoin="round"/>
-          <!-- おてて -->
           <ellipse cx="36" cy="63" rx="5.5" ry="4.5" fill="#fff" stroke="#5a4a42" stroke-width="2.8"/>
           <ellipse cx="64" cy="63" rx="5.5" ry="4.5" fill="#fff" stroke="#5a4a42" stroke-width="2.8"/>
         </svg>`;
       }
-      // ×印：にんじん・葉っぱ
       return `<svg viewBox="0 0 100 100">
         <g transform="rotate(28 50 52)">
           <path d="M46 22 Q40 12 45 10 Q50 16 50 22 Q54 10 58 14 Q54 20 52 24 Z" fill="#59c973" stroke="#266e38" stroke-width="2.5"/>
@@ -1704,15 +1749,12 @@
       </svg>`;
     }
 
-    // 8. おばけカボチャ（紫帽子カボチャ・キャンディおばけ・こうもり＆キャンディ×）
     if (themeId === 'obake') {
       if (state === 'closed') {
         return `<svg viewBox="0 0 100 100">
-          <!-- カボチャ本体 -->
           <ellipse cx="50" cy="64" rx="32" ry="22" fill="#ff8f33" stroke="#5e2a00" stroke-width="4"/>
           <ellipse cx="50" cy="64" rx="18" ry="22" fill="#ffa34d" stroke="#5e2a00" stroke-width="3"/>
           <ellipse cx="50" cy="64" rx="7" ry="22" fill="#ffb86b" stroke="#5e2a00" stroke-width="2.5"/>
-          <!-- 紫の魔法帽子フタ -->
           <ellipse cx="50" cy="44" rx="32" ry="7" fill="#7c4dff" stroke="#371b78" stroke-width="3.5"/>
           <path d="M32 43 L48 14 L68 43 Z" fill="#956eff" stroke="#371b78" stroke-width="3.5" stroke-linejoin="round"/>
           <path d="M35 37 Q50 41 65 37" fill="none" stroke="#ffd54f" stroke-width="4.5" stroke-linecap="round"/>
@@ -1720,27 +1762,21 @@
       }
       if (state === 'open') {
         return `<svg viewBox="0 0 100 100">
-          <!-- 浮いた帽子 -->
           <g transform="translate(14, -6) rotate(14 50 30)">
             <ellipse cx="50" cy="34" rx="22" ry="5" fill="#7c4dff" stroke="#371b78" stroke-width="3"/>
             <path d="M38 33 L49 12 L62 33 Z" fill="#956eff" stroke="#371b78" stroke-width="3" stroke-linejoin="round"/>
           </g>
-          <!-- かわいい白おばけ -->
           <path d="M28 60 Q28 24 50 24 Q72 24 72 60 Z" fill="#ffffff" stroke="#544237" stroke-width="3.8"/>
           <circle cx="42" cy="40" r="3.2" fill="#4a3525"/><circle cx="58" cy="40" r="3.2" fill="#4a3525"/>
           <ellipse cx="36" cy="45" rx="3.5" ry="2" fill="#ffb3c6"/><ellipse cx="64" cy="45" rx="3.5" ry="2" fill="#ffb3c6"/>
           <path d="M45 46 Q50 51 55 46" fill="none" stroke="#4a3525" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- くわえたキャンディ -->
           <circle cx="62" cy="50" r="5.5" fill="#ff6b9d" stroke="#8a1c42" stroke-width="2.2"/>
           <polygon points="67,50 75,45 75,55" fill="#ff9cc2" stroke="#8a1c42" stroke-width="2"/>
-          <!-- 手前のカボチャ -->
           <path d="M18 56 Q50 63 82 56 Q84 86 50 86 Q16 86 18 56 Z" fill="#ff8f33" stroke="#5e2a00" stroke-width="4" stroke-linejoin="round"/>
           <path d="M34 59 Q34 84 40 85 M66 59 Q66 84 60 85" fill="none" stroke="#5e2a00" stroke-width="2.5"/>
-          <!-- ミニおばけの手 -->
           <ellipse cx="31" cy="58" rx="6" ry="4.5" fill="#fff" stroke="#544237" stroke-width="2.8"/>
         </svg>`;
       }
-      // ×印：こうもり・キャンディ
       return `<svg viewBox="0 0 100 100">
         <path d="M50 44 Q38 30 22 44 Q28 56 38 52 Q44 60 50 55 Q56 60 62 52 Q72 56 78 44 Q62 30 50 44 Z" fill="#9c7be6" stroke="#462b85" stroke-width="3" stroke-linejoin="round"/>
         <circle cx="46" cy="45" r="2" fill="#ffe66b"/><circle cx="54" cy="45" r="2" fill="#ffe66b"/>
@@ -1751,17 +1787,13 @@
       </svg>`;
     }
 
-    // 9. きんぎょ鉢のきんぎょ（水紋・赤い金魚・しずく朝顔×）
     if (themeId === 'kingyo') {
       if (state === 'closed') {
         return `<svg viewBox="0 0 100 100">
-          <!-- ガラスの金魚鉢 -->
           <circle cx="50" cy="54" r="32" fill="#a8e8ff" stroke="#2c7da0" stroke-width="4"/>
           <ellipse cx="50" cy="34" rx="22" ry="7" fill="#d9f7ff" stroke="#2c7da0" stroke-width="3"/>
-          <!-- 水紋 -->
           <ellipse cx="48" cy="34" rx="13" ry="3.5" fill="none" stroke="#4ba3c7" stroke-width="2.2"/>
           <ellipse cx="48" cy="34" rx="5" ry="1.5" fill="none" stroke="#4ba3c7" stroke-width="2"/>
-          <!-- 屋台のポイ -->
           <g transform="rotate(-25 68 38)">
             <circle cx="64" cy="34" r="12" fill="#ffffff" stroke="#ff7b9c" stroke-width="4"/>
             <rect x="62" y="45" width="4" height="16" rx="2" fill="#ff7b9c"/>
@@ -1770,22 +1802,18 @@
       }
       if (state === 'open') {
         return `<svg viewBox="0 0 100 100">
-          <!-- 鉢 -->
           <circle cx="50" cy="56" r="31" fill="#b8edff" stroke="#2c7da0" stroke-width="4"/>
           <ellipse cx="50" cy="35" rx="21" ry="6.5" fill="#e6f9ff" stroke="#2c7da0" stroke-width="2.8"/>
-          <!-- ひらっと赤い金魚 -->
           <path d="M58 46 Q80 28 84 44 Q74 49 84 56 Q78 68 58 54 Z" fill="#ff546b" stroke="#8a1829" stroke-width="3" stroke-linejoin="round"/>
           <ellipse cx="44" cy="48" rx="16" ry="13" fill="#ff3b56" stroke="#8a1829" stroke-width="3.5"/>
           <ellipse cx="40" cy="52" rx="10" ry="6" fill="#ff9eb0" opacity="0.7"/>
           <circle cx="35" cy="44" r="3.6" fill="#fff" stroke="#222" stroke-width="1.5"/>
           <circle cx="34.5" cy="44" r="1.8" fill="#111"/>
           <path d="M29 50 Q32 54 36 51" fill="none" stroke="#8a1829" stroke-width="2.2" stroke-linecap="round"/>
-          <!-- あわ -->
           <circle cx="24" cy="24" r="4" fill="#e0f7ff" stroke="#2c7da0" stroke-width="2"/>
           <circle cx="32" cy="16" r="2.8" fill="#e0f7ff" stroke="#2c7da0" stroke-width="1.8"/>
         </svg>`;
       }
-      // ×印：しずく・朝顔
       return `<svg viewBox="0 0 100 100">
         <path d="M35 28 Q22 50 22 60 A13 13 0 1 0 48 60 Q48 50 35 28 Z" fill="#8ae0ff" stroke="#2c7da0" stroke-width="3"/>
         <circle cx="62" cy="58" r="17" fill="#ff85b3" stroke="#9e2a58" stroke-width="3"/>
@@ -1977,7 +2005,7 @@
   const sound = new SoundManager();
 
   /* =========================================================
-     4. 決定論的シードPRNG & パズル生成（同じステージ＝同じ盤面）
+     4. 決定論的シードPRNG & パズル生成
      ========================================================= */
   function createRng(seed) {
     let a = seed >>> 0;
@@ -2467,11 +2495,14 @@
   const btnUndo = document.getElementById('btnUndo');
   const btnReset = document.getElementById('btnReset');
   const btnHint = document.getElementById('btnHint');
+  const btnAssistToggle = document.getElementById('btnAssistToggle');
+  const assistLabel = document.getElementById('assistLabel');
+  const btnAssistHome = document.getElementById('btnAssistHome');
   const clearModal = document.getElementById('clearModal');
   const stageSelectModal = document.getElementById('stageSelectModal');
   const helpModal = document.getElementById('helpModal');
 
-  let currentPuzzle = null; // { N, stage, isReplay, solution, regions, colors }
+  let currentPuzzle = null;
   let boardState = [];
   let historyStack = [];
   let inputMode = 'x';
@@ -2486,7 +2517,7 @@
   let stageSelectSizeTab = 4;
 
   /* =========================================================
-     6. UI描画（ホーム・きろく＆バッジ・ステージえらび）
+     6. UI描画（ホーム・きろく＆バッジ・光るヒント切替）
      ========================================================= */
   function updateSoundButtons() {
     const bgmBtns = [document.getElementById('btnBgmHome'), document.getElementById('btnBgmGame')];
@@ -2499,6 +2530,16 @@
       b.classList.toggle('off', !saveData.seEnabled);
       b.textContent = saveData.seEnabled ? '🔊' : '🔇';
     });
+  }
+
+  function updateAssistButtons() {
+    const on = saveData.assistGlowEnabled;
+    btnAssistHome.classList.toggle('glow-on', on);
+    btnAssistHome.classList.toggle('off', !on);
+    btnAssistHome.textContent = on ? '✨ 光:ON' : '✨ 光:OFF';
+
+    btnAssistToggle.classList.toggle('off', !on);
+    assistLabel.textContent = on ? 'ON' : 'OFF';
   }
 
   function renderHome() {
@@ -2563,6 +2604,7 @@
     });
 
     updateSoundButtons();
+    updateAssistButtons();
   }
 
   function renderRecordsScreen() {
@@ -2572,7 +2614,6 @@
     const bigCount = Math.floor(total / 10);
     const smallCount = total % 10;
 
-    // 大きな星表示
     const bigRow = document.getElementById('bigStarsRow');
     bigRow.innerHTML = '';
     if (bigCount === 0) {
@@ -2596,7 +2637,6 @@
       }
     }
 
-    // 小さな星10個スロット
     const track = document.getElementById('smallStarsTrack');
     track.innerHTML = '';
     for (let i = 0; i < 10; i++) {
@@ -2606,7 +2646,6 @@
       track.appendChild(slot);
     }
 
-    // バッジ一覧
     const badgeGrid = document.getElementById('badgeGrid');
     badgeGrid.innerHTML = '';
     let earnedCount = 0;
@@ -2687,17 +2726,18 @@
     const puz = generatePuzzle(N, playStage);
     const colors = shuffle([...PASTEL_COLORS], puz.rng).slice(0, N);
     currentPuzzle = { ...puz, stage: playStage, isReplay, colors };
-    // 1マスエリアも最初から開けず、すべて0（未発見）のままスタート
     boardState = Array.from({ length: N }, () => new Array(N).fill(0));
 
     gameStageBadge.textContent = isReplay
-      ? `${N}×${N} ステージ${playStage} (さいプレイ)`
+      ? `${N}×${N} St.${playStage} (さいプレイ)`
       : `${N}×${N} ステージ${playStage}`;
     gameStageBadge.classList.toggle('replay-tag', isReplay);
 
     modeXIcon.innerHTML = getThemeSvg(saveData.selectedTheme, 'x');
     modeFindIcon.innerHTML = getThemeSvg(saveData.selectedTheme, 'open');
     setInputMode('x');
+    updateAssistButtons();
+    updateSoundButtons();
     setBanner('1マスの いろから タップして ひらいてみよう！', '');
 
     homeScreen.classList.add('hidden');
@@ -2749,6 +2789,8 @@
   }
 
   function computeLastOneAssists() {
+    if (!saveData.assistGlowEnabled) return new Set();
+
     const N = currentPuzzle.N;
     const regs = currentPuzzle.regions;
     const assistSet = new Set();
@@ -2824,7 +2866,7 @@
         else if (regs[r][c] !== regs[r + 1][c]) cell.classList.add('b-bottom-bold');
 
         const key = `${r},${c}`;
-        if (assistSet.has(key)) cell.classList.add('assist-last');
+        if (saveData.assistGlowEnabled && assistSet.has(key)) cell.classList.add('assist-last');
         if (explainCells.contexts.has(key)) cell.classList.add('explain-context');
         if (explainCells.targets.has(key)) cell.classList.add('explain-target');
 
@@ -3336,7 +3378,7 @@
   }
 
   /* =========================================================
-     9. クリア判定・紙吹雪・セーブ更新（再プレイ時はカウントしない）
+     9. クリア判定・紙吹雪・セーブ更新
      ========================================================= */
   function checkWin() {
     const N = currentPuzzle.N;
@@ -3564,6 +3606,27 @@
 
   btnHint.addEventListener('click', triggerHint);
 
+  // うっすら光るヒント機能のON/OFF切替
+  function toggleAssistGlow() {
+    sound.tap();
+    saveData.assistGlowEnabled = !saveData.assistGlowEnabled;
+    writeSave();
+    updateAssistButtons();
+    if (!gameScreen.classList.contains('hidden') && currentPuzzle) {
+      renderBoard();
+      setBanner(
+        saveData.assistGlowEnabled
+          ? '✨ のこり1つの マスが うっすら 光るよ！（ON）'
+          : '✨ うっすら光る ヒントを けしたよ！（OFF）',
+        saveData.assistGlowEnabled ? 'hint-mode' : '',
+        2200
+      );
+    }
+  }
+
+  btnAssistToggle.addEventListener('click', toggleAssistGlow);
+  btnAssistHome.addEventListener('click', toggleAssistGlow);
+
   function goHome() {
     sound.tap();
     clearInterval(timerInterval);
@@ -3577,7 +3640,6 @@
   document.getElementById('btnBack').addEventListener('click', goHome);
   document.getElementById('btnBackHome').addEventListener('click', goHome);
 
-  // きろく＆バッジ画面遷移
   document.getElementById('btnOpenRecords').addEventListener('click', () => {
     sound.tap();
     sound.startBgm();
@@ -3593,7 +3655,6 @@
     renderHome();
   });
 
-  // ステージえらび（再プレイ）モーダル
   document.getElementById('btnOpenStageSelect').addEventListener('click', () => {
     sound.tap();
     sound.startBgm();

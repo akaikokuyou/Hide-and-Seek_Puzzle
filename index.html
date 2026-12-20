@@ -22,6 +22,8 @@
     --accent-green-dark: #3bb077;
     --accent-orange: #ff9a52;
     --accent-orange-dark: #dc7730;
+    --accent-purple: #9b7aff;
+    --accent-purple-dark: #7755db;
     --shadow-soft: 0 6px 18px rgba(90, 70, 50, 0.10);
   }
 
@@ -559,7 +561,7 @@
     display: grid;
     box-shadow: 0 10px 24px rgba(84, 66, 55, 0.18);
     position: relative;
-    touch-action: manipulation;
+    touch-action: none;
   }
 
   .cell {
@@ -795,15 +797,15 @@
 
   .action-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.25fr;
-    gap: 8px;
+    grid-template-columns: 0.9fr 1fr 1.15fr 1fr;
+    gap: 6px;
   }
 
   .act-btn {
-    border-radius: 16px;
-    padding: 9px 6px;
+    border-radius: 15px;
+    padding: 9px 4px;
     font-family: inherit;
-    font-size: clamp(0.82rem, 2.7vw, 0.95rem);
+    font-size: clamp(0.74rem, 2.35vw, 0.88rem);
     font-weight: 900;
     color: #fff;
     border: none;
@@ -811,8 +813,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 3px;
     transition: transform 0.08s ease;
+    white-space: nowrap;
   }
 
   .act-btn:active {
@@ -832,6 +835,11 @@
   .act-btn.reset {
     background: var(--accent-orange);
     border-bottom: 4px solid var(--accent-orange-dark);
+  }
+
+  .act-btn.batch-x {
+    background: var(--accent-purple);
+    border-bottom: 4px solid var(--accent-purple-dark);
   }
 
   .act-btn.hint {
@@ -1212,7 +1220,7 @@
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 8px;
     margin: 10px 0 14px;
   }
 
@@ -1220,17 +1228,17 @@
     background: #fffaf3;
     border: 2px solid #f0e2d2;
     border-radius: 14px;
-    padding: 8px 10px;
-    font-size: 0.82rem;
+    padding: 7px 10px;
+    font-size: 0.8rem;
     font-weight: 800;
-    line-height: 1.38;
+    line-height: 1.35;
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
   }
 
   .help-badge {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     flex-shrink: 0;
   }
 
@@ -1352,7 +1360,8 @@
     </div>
     <div class="action-row">
       <button class="act-btn undo" id="btnUndo" disabled>↩ もどす</button>
-      <button class="act-btn reset" id="btnReset">🔄 やりなおし</button>
+      <button class="act-btn reset" id="btnReset">🔄 なおす</button>
+      <button class="act-btn batch-x" id="btnBatchX" title="みつけたものの列や周囲に一気に×をつける">✕ まとめ×</button>
       <button class="act-btn hint" id="btnHint">💡 ヒント</button>
     </div>
   </div>
@@ -1407,15 +1416,15 @@
       </div>
       <div class="help-item">
         <span class="help-badge">3️⃣</span>
-        <span>マスを <strong>1かいタップで「×」</strong>、<strong>ダブルタップ</strong> か 下のボタンで <strong>「みつける！」</strong>！</span>
+        <span><strong>1かいタップで「×」</strong>（なぞって れんぞく×もOK！）、<strong>ダブルタップ</strong> か 下のボタンで <strong>「みつける！」</strong>！</span>
+      </div>
+      <div class="help-item">
+        <span class="help-badge">✕</span>
+        <span>みつけた ものを <strong>タップ</strong>（または <strong>まとめ×</strong>）すると、<strong>れつ や まわりに いっきに ×</strong> が つくよ！</span>
       </div>
       <div class="help-item">
         <span class="help-badge">🔒</span>
-        <span>みつけた ものは <strong>ロック</strong>されて うっかり きえないよ！（はずすときは <strong>ながおし</strong> か <strong>もどす</strong>）</span>
-      </div>
-      <div class="help-item">
-        <span class="help-badge">✨</span>
-        <span>のこり1つの マスが うっすら光る機能は <strong>「✨ 光る」</strong> ボタンで いつでも ON/OFF できるよ！</span>
+        <span>みつけた ものは <strong>ロック</strong>されて きえないよ！（はずすときは <strong>ながおし</strong> か <strong>もどす</strong>）</span>
       </div>
     </div>
     <button class="big-btn green" id="btnCloseHelp">わかった！</button>
@@ -1963,6 +1972,11 @@
 
     tap() { this.playTone(460, 0.06, 'triangle', 0.09, 0, 520); }
     markX() { this.playTone(340, 0.07, 'sine', 0.11, 0, 270); }
+    batchX() {
+      this.playTone(360, 0.07, 'triangle', 0.11, 0);
+      this.playTone(440, 0.07, 'triangle', 0.11, 0.055);
+      this.playTone(540, 0.10, 'sine', 0.12, 0.11);
+    }
     erase() { this.playTone(400, 0.05, 'sine', 0.07, 0, 320); }
     find() {
       this.playTone(523.25, 0.11, 'triangle', 0.15, 0, 659.25);
@@ -2536,6 +2550,7 @@
   const modeFindIcon = document.getElementById('modeFindIcon');
   const btnUndo = document.getElementById('btnUndo');
   const btnReset = document.getElementById('btnReset');
+  const btnBatchX = document.getElementById('btnBatchX');
   const btnHint = document.getElementById('btnHint');
   const btnAssistToggle = document.getElementById('btnAssistToggle');
   const assistLabel = document.getElementById('assistLabel');
@@ -2558,9 +2573,10 @@
   let bannerTimer = null;
   let stageSelectSizeTab = 4;
 
-  // 長押しによるロック解除制御
+  // 長押しロック解除 & ドラッグ連続×塗り
   let longPressTimer = null;
   let longPressHandled = false;
+  let dragState = { active: false, moved: false, startR: -1, startC: -1, historyPushed: false };
 
   /* =========================================================
      6. UI描画
@@ -2754,7 +2770,7 @@
   }
 
   /* =========================================================
-     7. ゲーム開始・盤面描画・ロック保護操作
+     7. ゲーム開始・盤面描画・一括×・ロック保護
      ========================================================= */
   function startNewGame(N, stage = null) {
     isCleared = false;
@@ -2766,6 +2782,7 @@
     clearTimeout(bannerTimer);
     clearTimeout(longPressTimer);
     longPressHandled = false;
+    dragState = { active: false, moved: false, startR: -1, startC: -1, historyPushed: false };
 
     const maxStg = getNextStageForSize(N);
     const playStage = stage !== null ? stage : maxStg;
@@ -2794,7 +2811,7 @@
     clearModal.classList.remove('show');
 
     startTimer();
-    renderBoard(true);
+    renderBoard();
   }
 
   function startTimer() {
@@ -2885,12 +2902,14 @@
     return assistSet;
   }
 
-  function renderBoard(animateAll = false, poppedCell = null) {
+  // poppedCells: 配列 [[r,c], ...] または null
+  function renderBoard(poppedCells = null) {
     const N = currentPuzzle.N;
     const regs = currentPuzzle.regions;
     const colors = currentPuzzle.colors;
     const themeId = saveData.selectedTheme;
     const assistSet = computeLastOneAssists();
+    const popSet = new Set((poppedCells || []).map(([rr, cc]) => `${rr},${cc}`));
 
     boardEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
     boardEl.style.gridTemplateRows = `repeat(${N}, 1fr)`;
@@ -2925,19 +2944,14 @@
           content.innerHTML = getThemeSvg(themeId, 'closed');
         } else if (val === 1) {
           content.innerHTML = getThemeSvg(themeId, 'open');
-          if (poppedCell && poppedCell[0] === r && poppedCell[1] === c) {
-            content.classList.add('pop-open');
-          }
+          if (popSet.has(key)) content.classList.add('pop-open');
         } else {
           content.innerHTML = getThemeSvg(themeId, 'x');
-          if (poppedCell && poppedCell[0] === r && poppedCell[1] === c) {
-            content.classList.add('pop-x');
-          }
+          if (popSet.has(key)) content.classList.add('pop-x');
         }
 
         cell.appendChild(content);
 
-        // 探索物が開いているマスはロック保護バッジを表示
         if (val === 1) {
           const pin = document.createElement('div');
           pin.className = 'lock-pin';
@@ -2945,34 +2959,7 @@
           cell.appendChild(pin);
         }
 
-        // 長押しでロック解除（誤タップ防止）
-        cell.addEventListener('pointerdown', (e) => {
-          if (isCleared || boardState[r][c] !== 1) return;
-          if (e.button !== undefined && e.button !== 0) return;
-          longPressHandled = false;
-          clearTimeout(longPressTimer);
-          longPressTimer = setTimeout(() => {
-            longPressTimer = null;
-            if (isCleared || boardState[r][c] !== 1) return;
-            longPressHandled = true;
-            pushHistory();
-            boardState[r][c] = 0;
-            sound.erase();
-            renderBoard();
-            setBanner('🔓 ロックを はずしたよ！', '', 1800);
-          }, 480);
-        });
-
-        const cancelLP = () => {
-          if (longPressTimer) {
-            clearTimeout(longPressTimer);
-            longPressTimer = null;
-          }
-        };
-        cell.addEventListener('pointerup', cancelLP);
-        cell.addEventListener('pointerleave', cancelLP);
-        cell.addEventListener('pointercancel', cancelLP);
-
+        cell.addEventListener('pointerdown', (e) => onCellPointerDown(r, c, e));
         cell.addEventListener('click', (e) => onCellTap(r, c, e));
         cell.addEventListener('contextmenu', (e) => {
           e.preventDefault();
@@ -3041,6 +3028,72 @@
     setBanner('🔒 まもられてるよ！ はずすときは ながおし か「もどす」', '', 2400);
   }
 
+  // 指定した探索物(r, c) または 盤面上の全探索物 の行・列・同色・周囲8マスを一気に×にする
+  function fillXAroundItems(targetItems) {
+    const N = currentPuzzle.N;
+    const regs = currentPuzzle.regions;
+    const toMark = [];
+    const markedSet = new Set();
+
+    for (const [ir, ic] of targetItems) {
+      const myReg = regs[ir][ic];
+      for (let rr = 0; rr < N; rr++) {
+        for (let cc = 0; cc < N; cc++) {
+          if (boardState[rr][cc] !== 0) continue;
+          const isRow = (rr === ir);
+          const isCol = (cc === ic);
+          const isReg = (regs[rr][cc] === myReg);
+          const isAdj = (Math.abs(rr - ir) <= 1 && Math.abs(cc - ic) <= 1);
+          if (isRow || isCol || isReg || isAdj) {
+            const k = `${rr},${cc}`;
+            if (!markedSet.has(k)) {
+              markedSet.add(k);
+              toMark.push([rr, cc]);
+            }
+          }
+        }
+      }
+    }
+
+    if (toMark.length === 0) return 0;
+
+    pushHistory();
+    for (const [rr, cc] of toMark) {
+      boardState[rr][cc] = 2;
+    }
+    sound.batchX();
+    renderBoard(toMark);
+    return toMark.length;
+  }
+
+  function triggerBatchXAll() {
+    if (isCleared) return;
+    sound.ensureCtx();
+    sound.startBgm();
+
+    const N = currentPuzzle.N;
+    const items = [];
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (boardState[r][c] === 1) items.push([r, c]);
+      }
+    }
+
+    if (items.length === 0) {
+      sound.tap();
+      setBanner('まずは 1こ みつけてから おしてね！', '', 2000);
+      return;
+    }
+
+    const cnt = fillXAroundItems(items);
+    if (cnt > 0) {
+      setBanner(`✕ みつけた ものの れつと まわりに ${cnt}こ ×をつけたよ！`, 'good-mode', 2300);
+    } else {
+      sound.tap();
+      setBanner('もう ぜんぶに ×が ついているよ！', '', 1800);
+    }
+  }
+
   function tryPlaceItem(r, c) {
     const conflict = checkPlacementConflict(r, c);
     if (conflict) {
@@ -3053,7 +3106,7 @@
     pushHistory();
     boardState[r][c] = 1;
     sound.find();
-    renderBoard(false, [r, c]);
+    renderBoard([[r, c]]);
 
     checkDeadEndOrPraise();
     checkWin();
@@ -3078,9 +3131,93 @@
 
     if (boardState.flat().filter(v => v === 1).length < N) {
       sound.areaComplete();
-      setBanner('やった！ みつけたね！ 🔒ロックで まもったよ！', 'good-mode', 1800);
+      setBanner('やった！ タップすると まわりと れつに いっきに×できるよ！', 'good-mode', 2200);
     }
   }
+
+  /* =========================================================
+     ポインター操作（長押しロック解除 & なぞり連続×塗り）
+     ========================================================= */
+  function onCellPointerDown(r, c, e) {
+    if (isCleared) return;
+    if (e.button !== undefined && e.button !== 0) return;
+
+    const val = boardState[r][c];
+    clearTimeout(longPressTimer);
+    longPressHandled = false;
+
+    if (val === 1) {
+      dragState = { active: false, moved: false, startR: -1, startC: -1, historyPushed: false };
+      longPressTimer = setTimeout(() => {
+        longPressTimer = null;
+        if (isCleared || boardState[r][c] !== 1) return;
+        longPressHandled = true;
+        pushHistory();
+        boardState[r][c] = 0;
+        sound.erase();
+        renderBoard();
+        setBanner('🔓 ロックを はずしたよ！', '', 1800);
+      }, 480);
+    } else if (inputMode === 'x') {
+      dragState = { active: true, moved: false, startR: r, startC: c, historyPushed: false };
+    } else {
+      dragState = { active: false, moved: false, startR: -1, startC: -1, historyPushed: false };
+    }
+  }
+
+  boardEl.addEventListener('pointermove', (e) => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const cellEl = el ? el.closest('.cell') : null;
+
+    if (longPressTimer && (!cellEl || Number(cellEl.dataset.r) !== dragState.startR)) {
+      // 指が離れた・動いたら長押しキャンセル
+      clearTimeout(longPressTimer);
+      longPressTimer = null;
+    }
+
+    if (!dragState.active || isCleared || !cellEl) return;
+    const rr = Number(cellEl.dataset.r);
+    const cc = Number(cellEl.dataset.c);
+
+    if (rr !== dragState.startR || cc !== dragState.startC) {
+      if (!dragState.moved) {
+        dragState.moved = true;
+        lastTapInfo.time = 0; // ドラッグ時はダブルタップ無効化
+        if (!dragState.historyPushed) {
+          pushHistory();
+          dragState.historyPushed = true;
+        }
+        // 開始マスも空きなら×にする
+        if (boardState[dragState.startR][dragState.startC] === 0) {
+          boardState[dragState.startR][dragState.startC] = 2;
+          sound.markX();
+        }
+      }
+      if (boardState[rr][cc] === 0) {
+        boardState[rr][cc] = 2;
+        sound.markX();
+        renderBoard([[rr, cc]]);
+      }
+    }
+  });
+
+  const endPointerGlobal = () => {
+    if (longPressTimer) {
+      clearTimeout(longPressTimer);
+      longPressTimer = null;
+    }
+    if (dragState.moved) {
+      // 直後の click をスキップするためにフラグを維持し、すぐ解除
+      setTimeout(() => {
+        dragState.active = false;
+        dragState.moved = false;
+      }, 40);
+    } else {
+      dragState.active = false;
+    }
+  };
+  window.addEventListener('pointerup', endPointerGlobal);
+  window.addEventListener('pointercancel', endPointerGlobal);
 
   function onCellTap(r, c, e) {
     if (isCleared) return;
@@ -3088,14 +3225,22 @@
       longPressHandled = false;
       return;
     }
+    if (dragState.moved) {
+      return;
+    }
 
     sound.ensureCtx();
     sound.startBgm();
 
     const cur = boardState[r][c];
-    // すでに開いた探索物はロック保護によりタップでは消えない
+    // 開いた探索物をタップしたとき：その列・行・同色・周囲を一気に×にする（すでにあればロック案内）
     if (cur === 1) {
-      notifyLockedCell(r, c);
+      const cnt = fillXAroundItems([[r, c]]);
+      if (cnt > 0) {
+        setBanner(`✕ この まわりと れつに ${cnt}こ ×をつけたよ！`, 'good-mode', 2200);
+      } else {
+        notifyLockedCell(r, c);
+      }
       return;
     }
 
@@ -3120,7 +3265,7 @@
         pushHistory();
         boardState[r][c] = 2;
         sound.markX();
-        renderBoard(false, [r, c]);
+        renderBoard([[r, c]]);
       } else if (cur === 2) {
         pushHistory();
         boardState[r][c] = 0;
@@ -3143,7 +3288,12 @@
     if (isCleared) return;
     const cur = boardState[r][c];
     if (cur === 1) {
-      notifyLockedCell(r, c);
+      const cnt = fillXAroundItems([[r, c]]);
+      if (cnt > 0) {
+        setBanner(`✕ この まわりと れつに ${cnt}こ ×をつけたよ！`, 'good-mode', 2200);
+      } else {
+        notifyLockedCell(r, c);
+      }
     } else {
       tryPlaceItem(r, c);
     }
@@ -3159,7 +3309,7 @@
       contexts: new Set(contexts.map(([r, c]) => `${r},${c}`))
     };
     setBanner(msg, 'hint-mode');
-    renderBoard(false, targets.length === 1 ? targets[0] : null);
+    renderBoard(targets.length === 1 ? targets : null);
     explainTimer = setTimeout(() => {
       explainCells = { targets: new Set(), contexts: new Set() };
       renderBoard();
@@ -3176,7 +3326,7 @@
     const regs = currentPuzzle.regions;
     const themeName = THEMES.find(t => t.id === saveData.selectedTheme).name;
 
-    // 1. 誤りチェック（ロック中の誤配置もヒントなら修正可能）
+    // 1. 誤りチェック
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
         if (boardState[r][c] === 1 && sol[r] !== c) {
@@ -3675,7 +3825,7 @@
   modeXBtn.addEventListener('click', () => {
     sound.tap();
     setInputMode('x');
-    setBanner('「×」モード：タップで「×」、ダブルタップで「みつける」よ！', '', 2000);
+    setBanner('「×」モード：タップ＆なぞりで「×」、ダブルタップで「みつける」よ！', '', 2000);
   });
 
   modeFindBtn.addEventListener('click', () => {
@@ -3703,6 +3853,7 @@
     setBanner('さいしょから やりなおし！', '', 1500);
   });
 
+  btnBatchX.addEventListener('click', triggerBatchXAll);
   btnHint.addEventListener('click', triggerHint);
 
   function toggleAssistGlow() {

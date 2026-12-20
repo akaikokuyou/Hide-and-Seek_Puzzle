@@ -235,7 +235,7 @@
     border-bottom: 3px solid #6eb1ee;
     border-radius: 999px;
     padding: 3px 9px;
-    font-size: clamp(0.68rem, 2.2vw, 0.76rem);
+    font-size: clamp(0.66rem, 2.15vw, 0.76rem);
     font-weight: 900;
     color: #216eb3;
     cursor: pointer;
@@ -244,6 +244,20 @@
   }
   .mini-pill-btn:active {
     transform: translateY(1px);
+  }
+
+  .mini-pill-btn.purple-on {
+    background: #f2ecff;
+    border-color: #b79eff;
+    border-bottom-color: #8462e3;
+    color: #4f2da8;
+  }
+
+  .mini-pill-btn.off {
+    background: #f2eee9;
+    border-color: #d6ccc2;
+    border-bottom-color: #b8aca0;
+    color: #857668;
   }
 
   /* テーマグリッド（3×3・9種） */
@@ -455,13 +469,13 @@
     color: #7c5800;
   }
 
-  /* バナー + 光るヒントON/OFFスイッチ行 */
+  /* バナー + 光るヒント/一気× ON/OFFスイッチ行 */
   .banner-row {
     width: 100%;
     max-width: 540px;
     display: flex;
     align-items: stretch;
-    gap: 6px;
+    gap: 5px;
     margin: 6px 0;
     flex-shrink: 0;
   }
@@ -474,17 +488,17 @@
     background: #ffffff;
     border: 2.5px solid #eadcd0;
     border-radius: 16px;
-    padding: 4px 10px;
+    padding: 4px 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    font-size: clamp(0.72rem, 2.4vw, 0.88rem);
+    font-size: clamp(0.7rem, 2.3vw, 0.86rem);
     font-weight: 800;
     color: var(--text-main);
     box-shadow: 0 3px 10px rgba(0,0,0,0.05);
     transition: background-color 0.2s, border-color 0.2s;
-    line-height: 1.22;
+    line-height: 1.2;
   }
 
   .message-banner.hint-mode {
@@ -505,12 +519,18 @@
     color: #1c6b45;
   }
 
+  .toggle-group {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
   .assist-toggle-btn {
     height: 44px;
-    border-radius: 15px;
-    padding: 0 9px;
+    border-radius: 14px;
+    padding: 0 7px;
     font-family: inherit;
-    font-size: clamp(0.68rem, 2.1vw, 0.78rem);
+    font-size: clamp(0.62rem, 1.95vw, 0.72rem);
     font-weight: 900;
     cursor: pointer;
     display: flex;
@@ -525,6 +545,13 @@
     border: 2.5px solid #ffca45;
     border-bottom: 4px solid #dfa51d;
     color: #704b00;
+  }
+
+  .assist-toggle-btn.purple {
+    background: #f2ecff;
+    border-color: #b79eff;
+    border-bottom-color: #8462e3;
+    color: #4f2da8;
   }
 
   .assist-toggle-btn:active {
@@ -814,7 +841,7 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    transition: transform 0.08s ease;
+    transition: transform 0.08s ease, opacity 0.15s ease;
     white-space: nowrap;
   }
 
@@ -840,6 +867,11 @@
   .act-btn.batch-x {
     background: var(--accent-purple);
     border-bottom: 4px solid var(--accent-purple-dark);
+  }
+  .act-btn.batch-x.is-off {
+    background: #cbc4d9;
+    border-bottom-color: #aca3be;
+    color: #f7f5fb;
   }
 
   .act-btn.hint {
@@ -1276,6 +1308,7 @@
   <div class="home-section themes-sec">
     <div class="sec-header-row">
       <h2 class="sec-label"><span class="step-num">1</span> さがすものを えらんでね！</h2>
+      <button class="mini-pill-btn purple-on" id="btnBatchXHome" title="みつけたものの列や周囲に一気に×をつける機能のON/OFF">✕ 一気:ON</button>
     </div>
     <div class="theme-grid" id="themeGrid"></div>
   </div>
@@ -1337,10 +1370,16 @@
     <div class="message-banner" id="messageBanner">
       タップで「×」、ダブルタップで「みつける」よ！
     </div>
-    <button class="assist-toggle-btn" id="btnAssistToggle" title="残り1つのマスがうっすら光るヒントのON/OFF">
-      <span>✨ 光る</span>
-      <span id="assistLabel">ON</span>
-    </button>
+    <div class="toggle-group">
+      <button class="assist-toggle-btn" id="btnAssistToggle" title="残り1つのマスがうっすら光るヒントのON/OFF">
+        <span>✨ 光る</span>
+        <span id="assistLabel">ON</span>
+      </button>
+      <button class="assist-toggle-btn purple" id="btnBatchXToggle" title="いっぺんに×をつける機能のON/OFF">
+        <span>✕ 一気</span>
+        <span id="batchXLabel">ON</span>
+      </button>
+    </div>
   </div>
 
   <div class="board-wrap">
@@ -1420,7 +1459,7 @@
       </div>
       <div class="help-item">
         <span class="help-badge">✕</span>
-        <span>みつけた ものを <strong>タップ</strong>（または <strong>まとめ×</strong>）すると、<strong>れつ や まわりに いっきに ×</strong> が つくよ！</span>
+        <span>みつけた ものを <strong>タップ</strong>（または <strong>まとめ×</strong>）すると、<strong>れつ や まわりに いっきに ×</strong>！（<strong>「✕ 一気」</strong>で ON/OFF できるよ）</span>
       </div>
       <div class="help-item">
         <span class="help-badge">🔒</span>
@@ -1492,6 +1531,7 @@
     bgmEnabled: true,
     seEnabled: true,
     assistGlowEnabled: true,
+    batchXEnabled: true,
   };
 
   function loadSave() {
@@ -1526,6 +1566,9 @@
 
     if (typeof saveData.assistGlowEnabled !== 'boolean') {
       saveData.assistGlowEnabled = true;
+    }
+    if (typeof saveData.batchXEnabled !== 'boolean') {
+      saveData.batchXEnabled = true;
     }
 
     let recomputedTotal = 0;
@@ -2555,6 +2598,9 @@
   const btnAssistToggle = document.getElementById('btnAssistToggle');
   const assistLabel = document.getElementById('assistLabel');
   const btnAssistHome = document.getElementById('btnAssistHome');
+  const btnBatchXToggle = document.getElementById('btnBatchXToggle');
+  const batchXLabel = document.getElementById('batchXLabel');
+  const btnBatchXHome = document.getElementById('btnBatchXHome');
   const clearModal = document.getElementById('clearModal');
   const stageSelectModal = document.getElementById('stageSelectModal');
   const helpModal = document.getElementById('helpModal');
@@ -2573,7 +2619,6 @@
   let bannerTimer = null;
   let stageSelectSizeTab = 4;
 
-  // 長押しロック解除 & ドラッグ連続×塗り
   let longPressTimer = null;
   let longPressHandled = false;
   let dragState = { active: false, moved: false, startR: -1, startC: -1, historyPushed: false };
@@ -2602,6 +2647,18 @@
 
     btnAssistToggle.classList.toggle('off', !on);
     assistLabel.textContent = on ? 'ON' : 'OFF';
+  }
+
+  function updateBatchXButtons() {
+    const on = saveData.batchXEnabled;
+    btnBatchXHome.classList.toggle('purple-on', on);
+    btnBatchXHome.classList.toggle('off', !on);
+    btnBatchXHome.textContent = on ? '✕ 一気:ON' : '✕ 一気:OFF';
+
+    btnBatchXToggle.classList.toggle('off', !on);
+    batchXLabel.textContent = on ? 'ON' : 'OFF';
+
+    btnBatchX.classList.toggle('is-off', !on);
   }
 
   function renderHome() {
@@ -2667,6 +2724,7 @@
 
     updateSoundButtons();
     updateAssistButtons();
+    updateBatchXButtons();
   }
 
   function renderRecordsScreen() {
@@ -2802,6 +2860,7 @@
     modeFindIcon.innerHTML = getThemeSvg(saveData.selectedTheme, 'open');
     setInputMode('x');
     updateAssistButtons();
+    updateBatchXButtons();
     updateSoundButtons();
     setBanner('1マスの いろから タップして ひらいてみよう！', '');
 
@@ -2902,7 +2961,6 @@
     return assistSet;
   }
 
-  // poppedCells: 配列 [[r,c], ...] または null
   function renderBoard(poppedCells = null) {
     const N = currentPuzzle.N;
     const regs = currentPuzzle.regions;
@@ -3028,7 +3086,6 @@
     setBanner('🔒 まもられてるよ！ はずすときは ながおし か「もどす」', '', 2400);
   }
 
-  // 指定した探索物(r, c) または 盤面上の全探索物 の行・列・同色・周囲8マスを一気に×にする
   function fillXAroundItems(targetItems) {
     const N = currentPuzzle.N;
     const regs = currentPuzzle.regions;
@@ -3070,6 +3127,12 @@
     if (isCleared) return;
     sound.ensureCtx();
     sound.startBgm();
+
+    if (!saveData.batchXEnabled) {
+      sound.tap();
+      setBanner('「✕ 一気」が OFFだよ！ みぎうえの ボタンで ONにできるよ', '', 2200);
+      return;
+    }
 
     const N = currentPuzzle.N;
     const items = [];
@@ -3131,7 +3194,13 @@
 
     if (boardState.flat().filter(v => v === 1).length < N) {
       sound.areaComplete();
-      setBanner('やった！ タップすると まわりと れつに いっきに×できるよ！', 'good-mode', 2200);
+      setBanner(
+        saveData.batchXEnabled
+          ? 'やった！ タップすると まわりと れつに いっきに×できるよ！'
+          : 'やった！ みつけたね！ 🔒ロックで まもったよ！',
+        'good-mode',
+        2100
+      );
     }
   }
 
@@ -3170,7 +3239,6 @@
     const cellEl = el ? el.closest('.cell') : null;
 
     if (longPressTimer && (!cellEl || Number(cellEl.dataset.r) !== dragState.startR)) {
-      // 指が離れた・動いたら長押しキャンセル
       clearTimeout(longPressTimer);
       longPressTimer = null;
     }
@@ -3182,12 +3250,11 @@
     if (rr !== dragState.startR || cc !== dragState.startC) {
       if (!dragState.moved) {
         dragState.moved = true;
-        lastTapInfo.time = 0; // ドラッグ時はダブルタップ無効化
+        lastTapInfo.time = 0;
         if (!dragState.historyPushed) {
           pushHistory();
           dragState.historyPushed = true;
         }
-        // 開始マスも空きなら×にする
         if (boardState[dragState.startR][dragState.startC] === 0) {
           boardState[dragState.startR][dragState.startC] = 2;
           sound.markX();
@@ -3207,7 +3274,6 @@
       longPressTimer = null;
     }
     if (dragState.moved) {
-      // 直後の click をスキップするためにフラグを維持し、すぐ解除
       setTimeout(() => {
         dragState.active = false;
         dragState.moved = false;
@@ -3233,14 +3299,16 @@
     sound.startBgm();
 
     const cur = boardState[r][c];
-    // 開いた探索物をタップしたとき：その列・行・同色・周囲を一気に×にする（すでにあればロック案内）
     if (cur === 1) {
-      const cnt = fillXAroundItems([[r, c]]);
-      if (cnt > 0) {
-        setBanner(`✕ この まわりと れつに ${cnt}こ ×をつけたよ！`, 'good-mode', 2200);
-      } else {
-        notifyLockedCell(r, c);
+      // いっぺんに×機能がONのときのみ一気に×を付ける
+      if (saveData.batchXEnabled) {
+        const cnt = fillXAroundItems([[r, c]]);
+        if (cnt > 0) {
+          setBanner(`✕ この まわりと れつに ${cnt}こ ×をつけたよ！`, 'good-mode', 2200);
+          return;
+        }
       }
+      notifyLockedCell(r, c);
       return;
     }
 
@@ -3288,12 +3356,14 @@
     if (isCleared) return;
     const cur = boardState[r][c];
     if (cur === 1) {
-      const cnt = fillXAroundItems([[r, c]]);
-      if (cnt > 0) {
-        setBanner(`✕ この まわりと れつに ${cnt}こ ×をつけたよ！`, 'good-mode', 2200);
-      } else {
-        notifyLockedCell(r, c);
+      if (saveData.batchXEnabled) {
+        const cnt = fillXAroundItems([[r, c]]);
+        if (cnt > 0) {
+          setBanner(`✕ この まわりと れつに ${cnt}こ ×をつけたよ！`, 'good-mode', 2200);
+          return;
+        }
       }
+      notifyLockedCell(r, c);
     } else {
       tryPlaceItem(r, c);
     }
@@ -3873,8 +3943,26 @@
     }
   }
 
+  function toggleBatchXEnabled() {
+    sound.tap();
+    saveData.batchXEnabled = !saveData.batchXEnabled;
+    writeSave();
+    updateBatchXButtons();
+    if (!gameScreen.classList.contains('hidden') && currentPuzzle) {
+      setBanner(
+        saveData.batchXEnabled
+          ? '✕ いっきに×機能を ONにしたよ！（タップ＆まとめ× OK）'
+          : '✕ いっきに×機能を OFFにしたよ！（1マスずつ ×をつけよう）',
+        saveData.batchXEnabled ? 'good-mode' : '',
+        2200
+      );
+    }
+  }
+
   btnAssistToggle.addEventListener('click', toggleAssistGlow);
   btnAssistHome.addEventListener('click', toggleAssistGlow);
+  btnBatchXToggle.addEventListener('click', toggleBatchXEnabled);
+  btnBatchXHome.addEventListener('click', toggleBatchXEnabled);
 
   function goHome() {
     sound.tap();
